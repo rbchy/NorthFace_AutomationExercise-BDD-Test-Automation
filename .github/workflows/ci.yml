@@ -53,9 +53,19 @@ jobs:
           java-version: "17"
           cache: maven
       - name: Cucumber (@smoke or @regression, without @northface)
+        id: first
+        continue-on-error: true
         run: >
           mvn -B -ntp test -Dheadless=true
           "-Dcucumber.filter.tags=(@smoke or @regression) and not @northface"
+      # The public demo shop sometimes turns CI machines away for a while (HTTP 403 from its API, a page
+      # without the search box). Then wait and run the same tests once more; they must all pass this time.
+      - name: Cucumber again after 3 minutes (only if the first run failed)
+        if: steps.first.outcome == 'failure'
+        run: |
+          echo "::warning::First run failed (the demo shop may have blocked this machine for a while); running the same tests once more in 3 minutes."
+          sleep 180
+          mvn -B -ntp test -Dheadless=true "-Dcucumber.filter.tags=(@smoke or @regression) and not @northface"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
