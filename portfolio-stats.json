@@ -1,0 +1,8 @@
+{
+  "name": "NorthFace_AutomationExercise-BDD-Test-Automation",
+  "tests": 85,
+  "result": "83 passed · 2 skipped (bot wall)",
+  "passed": 83,
+  "skipped": 2,
+  "counted_from": "JUnit reports of the latest green CI run on the default branch"
+}
