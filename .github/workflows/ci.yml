@@ -40,6 +40,14 @@ jobs:
           name: allure-results-unit
           path: target/allure-results
           if-no-files-found: ignore
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-unit-${{ strategy.job-index }}
+          path: |
+            **/target/surefire-reports/*.xml
+          if-no-files-found: ignore
 
   bdd:
     name: BDD - demo shop UI + API (headless Chrome)
@@ -80,6 +88,14 @@ jobs:
           name: allure-results-bdd
           path: target/allure-results
           if-no-files-found: ignore
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-bdd-${{ strategy.job-index }}
+          path: |
+            **/target/surefire-reports/*.xml
+          if-no-files-found: ignore
 
   northface:
     name: North Face smoke (informational - bot wall)
@@ -102,6 +118,14 @@ jobs:
           path: |
             target/cucumber-reports
             target/dom-dumps
+          if-no-files-found: ignore
+      - name: Keep the JUnit reports for the portfolio count
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-northface-${{ strategy.job-index }}
+          path: |
+            **/target/surefire-reports/*.xml
           if-no-files-found: ignore
 
   report:
@@ -129,3 +153,11 @@ jobs:
           name: allure-report
           path: target/site/allure-maven-plugin
           if-no-files-found: ignore
+
+  # Counts the tests above from their JUnit reports and publishes portfolio-stats.json, which keeps the
+  # portfolio (rbchy.github.io/rbchy, the resume, github.com/rbchy) up to date. Never turns CI red.
+  portfolio-stats:
+    needs: [unit, bdd, northface]
+    permissions:
+      contents: write
+    uses: rbchy/rbchy/.github/workflows/portfolio-stats.yml@main
